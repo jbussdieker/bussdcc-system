@@ -15,7 +15,7 @@ class SystemStatsService(Service):
     interval = 5.0
 
     def __init__(self, interval: float = 5.0) -> None:
-        self._prev_stat: Optional[dict[str, int]] = None
+        self._prev_stat: Optional[dict[str, float]] = None
         self._prev_net: Optional[Mapping[str, Any]] = None
         self._prev_net_time: Optional[float] = None
         self.interval = interval
@@ -148,26 +148,24 @@ class SystemStatsService(Service):
 
         ctx.emit(message.NetworkUsageUpdate(interfaces=interfaces))
 
-    def _stat(self) -> Optional[dict[str, int]]:
+    def _stat(self) -> Optional[dict[str, float]]:
         try:
-            with open("/proc/stat", "r") as f:
-                line = f.readline()
+            cpu = psutil.cpu_times()
+
+            fields = (
+                "user",
+                "nice",
+                "system",
+                "idle",
+                "iowait",
+                "irq",
+                "softirq",
+                "steal",
+            )
+
+            return {field: getattr(cpu, field, 0.0) for field in fields}
         except Exception:
             return None
-
-        parts = line.split()
-        values = list(map(int, parts[1:]))
-
-        return {
-            "user": values[0],
-            "nice": values[1],
-            "system": values[2],
-            "idle": values[3],
-            "iowait": values[4],
-            "irq": values[5],
-            "softirq": values[6],
-            "steal": values[7] if len(values) > 7 else 0,
-        }
 
     def _read_cpu_temperature(self) -> float | None:
         # Most Linux SBCs expose CPU temp here

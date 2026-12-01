@@ -1,5 +1,9 @@
 import socket
 from pathlib import Path
+import platform
+import plistlib
+import subprocess
+from typing import Optional
 
 from bussdcc import Service, ContextProtocol
 
@@ -12,8 +16,8 @@ class SystemIdentityService(Service):
 
     def start(self, ctx: ContextProtocol) -> None:
         hostname = socket.gethostname()
-        model = self._read("/proc/device-tree/model")
-        serial = self._cpuinfo_field("Serial")
+        model = self._model()
+        serial = self._serial()
 
         ctx.emit(
             message.SystemIdentityEvent(hostname=hostname, model=model, serial=serial)
@@ -29,17 +33,39 @@ class SystemIdentityService(Service):
     def tick(self, ctx: ContextProtocol) -> None:
         self._emit_uptime(ctx)
 
-    def _read(self, path: str) -> str | None:
+    def _model(self) -> Optional[str]:
         try:
-            return Path(path).read_text().strip("\x00\n")
+            match platform.system():
+                case "Darwin":
+                    return subprocess.check_output(
+                        ["sysctl", "-n", "hw.model"], text=True
+                    ).strip()
+
+                case "Linux":
+                    return Path("/proc/device-tree/model").read_text().strip("\x00\n")
+
+            return None
+
         except Exception:
             return None
 
-    def _cpuinfo_field(self, key: str) -> str | None:
+    def _serial(self) -> Optional[str]:
         try:
-            for line in Path("/proc/cpuinfo").read_text().splitlines():
-                if line.startswith(key):
-                    return line.split(":", 1)[1].strip()
+            match platform.system():
+                case "Darwin":
+                    output = subprocess.check_output(
+                        ["ioreg", "-a", "-rd1", "-c", "IOPlatformExpertDevice"]
+                    )
+                    return str(plistlib.loads(output)[0].get("IOPlatformSerialNumber"))
+
+                case "Linux":
+                    with open("/proc/cpuinfo", "r") as f:
+                        for line in f:
+                            key, _, value = line.partition(":")
+                            if key.strip() == "Serial":
+                                return value.strip()
+
+            return None
+
         except Exception:
-            pass
-        return None
+            return None
