@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/jbussdieker/bussdcc-system/compare/v0.46.0...v0.47.0) (2026-12-01)
+
+
+### Features
+
+* **system:** enhance system identity and stats services ([fcad36d](https://github.com/jbussdieker/bussdcc-system/commit/fcad36d6663fea7c23def803cd4aae7a45762679))
+
 ## [0.46.0](https://github.com/jbussdieker/bussdcc-system/compare/v0.45.0...v0.46.0) (2026-11-26)
 
 
