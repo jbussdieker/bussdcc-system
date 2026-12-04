@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.49.0](https://github.com/jbussdieker/bussdcc-system/compare/v0.48.0...v0.49.0) (2026-12-04)
+
+
+### Features
+
+* **system:** add runtime stats process and update dependencies ([50d0a87](https://github.com/jbussdieker/bussdcc-system/commit/50d0a8740b924fab2c231003acc6760dd5fca207))
+* **system:** enhance runtime stats process with device error handling ([7ae338d](https://github.com/jbussdieker/bussdcc-system/commit/7ae338d4bdde3fcf495ae1b6b05408cac2f9ed12))
+
 ## [0.48.0](https://github.com/jbussdieker/bussdcc-system/compare/v0.47.0...v0.48.0) (2026-12-04)
 
 
