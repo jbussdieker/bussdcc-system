@@ -4,7 +4,7 @@ dynamic = [
     "version",
 ]
 dependencies = [
-    "bussdcc-framework ~= 0.48.0",
+    "bussdcc-framework ~= 0.49.0",
     "humanize ~= 4.15.0",
 ]
 description = "bussdcc-system"
@@ -46,7 +46,7 @@ bussdcc-system = "bussdcc_system.cli:main"
 
 [project.optional-dependencies]
 hardware = [
-    "bussdcc-hardware ~= 0.31.0",
+    "bussdcc-hardware ~= 0.33.0",
 ]
 stats = [
     "psutil ~= 7.0.0",
