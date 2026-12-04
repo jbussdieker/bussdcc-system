@@ -1,4 +1,7 @@
+from datetime import datetime
+
 from bussdcc import ContextProtocol, Event, Message, Process, Severity
+from bussdcc.message import DeviceError
 
 
 def _message_type_segments(msg: Message) -> list[str]:
@@ -32,3 +35,26 @@ class RuntimeStatsProcess(Process):
 
         path = "runtime_info.message_types." + ".".join(_message_type_segments(payload))
         ctx.state.update(path, lambda v: (v or 0) + 1)
+
+        if isinstance(payload, DeviceError):
+            self._handle_device_error(ctx, evt.time, payload)
+
+    def _handle_device_error(
+        self, ctx: ContextProtocol, timestamp: datetime, payload: DeviceError
+    ) -> None:
+        prefix = f"runtime_info.devices.{payload.device}"
+
+        ctx.state.set(f"{prefix}.kind", payload.kind)
+
+        ctx.state.update(
+            f"{prefix}.error_count",
+            lambda v: (v or 0) + 1,
+        )
+
+        ctx.state.update(
+            f"{prefix}.operations.{payload.operation}",
+            lambda v: (v or 0) + 1,
+        )
+
+        ctx.state.set(f"{prefix}.last_error", payload.error)
+        ctx.state.set(f"{prefix}.last_error_at", timestamp)
