@@ -4,7 +4,7 @@ dynamic = [
     "version",
 ]
 dependencies = [
-    "bussdcc-framework ~= 0.49.0",
+    "bussdcc-framework ~= 0.50.0",
     "humanize ~= 4.15.0",
 ]
 description = "bussdcc-system"

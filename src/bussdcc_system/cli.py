@@ -63,6 +63,7 @@ def run(
 
     runtime.processes.register(process.SystemIdentityProcess())
     runtime.processes.register(process.SystemStatsProcess())
+    runtime.processes.register(process.RuntimeStatsProcess())
     runtime.processes.register(process.DeviceManagerProcess())
 
     runtime.services.register(service.SystemIdentityService())
